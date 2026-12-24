@@ -132,7 +132,7 @@ const spans=(s,any=!font)=>{
  return out
 }
 const seen=s=>spans(s).at(-1)?.at||null,alone=s=>{const [a,b]=spans(s);return !!a&&!b&&!a.i&&!s.slice(a.end).trim()}
-const dots=s=>{const t=s.replace(/[.…]+$/,"")+"…",last=spans(t).at(-1);return !!last?.said&&last.end===t.length}
+const dots=(s,typed)=>{const t=s.replace(/[.…]+$/,"")+"…",last=spans(t).at(-1);return !!last?.said&&(typed||!last.i)&&last.end===t.length}
 const count=(n,what)=>`${n} ${what}${n===1?"":"s"}`
 const guide=s=>{
  const m=s.match(/^\s*(\d?\D+?)\s*(?:(\d+)(?::(\d*))?)?$/),said=m&&plain(m[1]);if(!said||said.length<2)return null
@@ -233,7 +233,7 @@ verse.addEventListener("beforeinput",e=>{
  fresh=false;big=false;script="";used("type")
 })
 verse.addEventListener("input",e=>{
- if(!e.isComposing){const s=verse.textContent,bare=s.replace(/[.…]+$/,""),on=dots(s),next=tidy(on?bare+"…":added?bare:s);added=on;if(next!==s||verse.childNodes.length>1||verse.firstElementChild)write(next,spot())}
+ if(!e.isComposing){const s=verse.textContent,bare=s.replace(/[.…]+$/,""),on=dots(s),typed=s.endsWith("...")&&dots(s,true),next=tidy(on||typed?bare+"…":added?bare:s);added=on;if(next!==s||verse.childNodes.length>1||verse.firstElementChild)write(next,spot())}
  const p=seen(verse.textContent);if(p){const same=opened&&""+p===""+place;place=p;draw(same?"":"open")}else letters()
 })
 verse.addEventListener("copy",e=>{e.preventDefault();e.clipboardData.setData("text/plain",getSelection().toString().replaceAll("\u00a0"," "))})
