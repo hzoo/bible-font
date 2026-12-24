@@ -58,6 +58,7 @@ const ready=(async()=>{
  $("verse").textContent=$("ghost").textContent="Luke\u00a02:11";W.verse=$("verse").offsetWidth;W.ghost=$("ghost").offsetWidth
  STORY.forEach(s=>{s.parts=[["shut",s.ref],["open",s.ref],["shut","\u2026"]].map(([kind,text])=>{const p=document.createElement("p");p.className=kind;p.textContent=text;p.style.cssText="font-size:100px;line-height:1.3";$("page").append(p);return p})})
  if(START&&TALL)G.story[1]=560
+ if(SHORT&&TALL&&!START){G.story=[48,470,6];$("link").style.cssText="font-size:96px;bottom:390px"}
  const [left,top]=G.story,size=Math.min(250,(G.w-2*left)/Math.max(...STORY.map(({open,parts:[plain,verse,dots]})=>(open<Infinity?verse.offsetWidth+dots.offsetWidth:plain.offsetWidth)/100+.06)));W.size=size
  STORY.forEach(({parts},i)=>{for(const p of parts){p.style.fontSize=size+"px";place(p,left,top+i*size*1.3)}parts[2].style.left=left+parts[1].offsetWidth+size*.04+"px"})
  const caret=document.createElement("i");caret.className="caret";caret.id="c3";$("page").append(caret)
