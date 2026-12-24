@@ -26,15 +26,15 @@ p,span,i,b{position:absolute;white-space:pre;font-weight:400;font-style:normal}
 <script>
 const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x)),span=(t,a,b)=>clamp((t-a)/(b-a)),mix=(a,b,x)=>a+(b-a)*x
 const out=x=>1-(1-x)**4,both=x=>x<.5?8*x**4:1-(2-2*x)**4/2
-const LENGTH=19.4,CUTS={hook:[0,4.5],size:[4.5,9],languages:[9,13.2],wall:[13.2,17],end:[17,99]}
+const QUERY=new URLSearchParams(location.search),TALL=QUERY.has("tall"),SHORT=QUERY.has("short")
+const CUTS=SHORT?{hook:[0,3.95],languages:[3.95,6.6],end:[6.6,99]}:{hook:[0,4.5],size:[4.5,9],languages:[9,13.2],wall:[13.2,17],end:[17,99]},LENGTH=CUTS.end[0]+(SHORT?1.8:2.4),STEP=SHORT?.27:.5
 const TONGUES=[["Spanish","Español"],["French","Français"],["German","Deutsch"],["Russian","Русский"],["Chinese","中文"],["Arabic","العربية"],["Original","Ἑλληνική"],["English","English"]]
-const TYPING={one:[.1,.035],two:[.66,.065],three:[2.8,.045],address:[17.15,.025]},OPEN=[1.85,6.45]
+const TYPING={one:[.1,.035],two:[.66,.065],three:[2.8,.045],address:[CUTS.end[0]+.15,.025]},OPEN=[1.85,6.45]
 const typed=(t,[start,rate],text)=>text.slice(0,Math.floor(clamp((t-start)/(rate*text.length))*text.length+1e-6))
 const place=(el,x,y,w,h)=>{el.style.left=x+"px";el.style.top=y+"px";if(w!=null)el.style.width=w+"px";if(h!=null)el.style.height=h+"px"}
 const blink=(t,since)=>((t-since)%1.06)<.6?1:0
 const edge=(el,s)=>{const last=s.slice(s.lastIndexOf("\n")+1);if(!last)return 0;const r=document.createRange(),n=el.firstChild;r.setStart(n,s.length-last.length);r.setEnd(n,s.length);return r.getBoundingClientRect().width}
 const swap=(from,to,t)=>{const x=out(span(t,.03,.21));from.style.opacity=1-span(t,0,.06);from.style.visibility=t<.06?"":"hidden";to.style.visibility=t>=0?"":"hidden";to.style.opacity=x;to.style.transform=`scale(${mix(.96,1,x)})`}
-const TALL=new URLSearchParams(location.search).has("tall")
 const G=TALL?{w:1080,h:1920,letter:205,left:74,top:330,lines:["This font","knows"],middle:800,scale:4.5,slider:1210,verse:[936,205],verseY:760,names:[1200,1290],pitch:[1200,1400],reach:[6,9],claim:[205,340,"The whole\nBible.\nOne font\nfile."],title:[200,668],address:[94,950]}
  :{w:1920,h:1080,letter:236,left:124,top:78,lines:["This font knows"],middle:430,scale:7,slider:900,verse:[1180,215],verseY:440,names:[940],pitch:[1800,1050],reach:[7,7],claim:[190,270,"The whole Bible.\nOne font file."],title:[250,300],address:[112,635]}
 document.body.style.setProperty("--w",G.w+"px");document.body.style.setProperty("--h",G.h+"px");document.body.style.setProperty("--slider",G.slider+"px")
@@ -68,7 +68,7 @@ const scenes={
   $("ghost").textContent=two;swap($("ghost"),$("verse"),t-openAt)
   const row=one.split("\n").length-1;let n=three?N+1:two?N:row,left=L+(three?$("three").offsetWidth:two?$("ghost").offsetWidth:edge($("one"),one));if(!three&&t>=openAt)left=L+W.verse+14
   const still=t>3.3;place($("c1"),left+8,TOP+n*H+H*.17,9,H*.66);$("c1").style.opacity=still?blink(t,3.3):1
-  const z=both(span(t,3.62,4.5)),cx=L+3.94*F,cy=TOP+N*H+1.0555*F,from=W.ref*.266*F,to=W.ref*24*G.scale,k=(to/from)**z,px=mix(cx,MID,z),py=mix(cy,G.middle,z)
+  const z=SHORT?0:both(span(t,3.62,4.5)),cx=L+3.94*F,cy=TOP+N*H+1.0555*F,from=W.ref*.266*F,to=W.ref*24*G.scale,k=(to/from)**z,px=mix(cx,MID,z),py=mix(cy,G.middle,z)
   $("camera").style.transformOrigin="0 0";$("camera").style.transform=`translate(${px-cx*k}px,${py-cy*k}px) scale(${k})`;$("camera").style.opacity=1-span(z,.25,.8)
   const size=from*k/W.ref;$("bridge").style.fontSize=size+"px";$("bridge").style.lineHeight="1";place($("bridge"),px-W.ref*size/2,py-size/2);$("bridge").style.opacity=span(z,.02,.2)
  },
@@ -80,17 +80,17 @@ const scenes={
   $("say").textContent=isOpen?"From 36 pt, the verse.":"Under 36 pt, a reference.";for(const id of ["track","done","tick","dot","pt","say"])$(id).style.opacity=on
  },
  languages(t){
-  const u=t-9,step=.5,k=Math.min(7,Math.floor(u/step)),i=k,inside=k?u-k*step:1,names=[...$("names").children]
+  const u=t-CUTS.languages[0],step=STEP,k=Math.min(7,Math.floor(u/step)),i=k,inside=k?u-k*step:1,names=[...$("names").children]
   ;[...$("tongues").children].forEach((p,n)=>{p.style.visibility=n===i?"visible":"hidden";const x=out(span(inside,0,.22));p.style.opacity=mix(.0,1,x);p.style.transform=`translateY(${mix(46,0,x)}px)`})
   const a=names[Math.max(0,k-1)],b=names[i],x=out(span(inside,0,.22));place($("pill"),mix(a.offsetLeft,b.offsetLeft,x),mix(a.offsetTop,b.offsetTop,x),mix(a.offsetWidth,b.offsetWidth,x))
-  names.forEach((n,j)=>n.style.color=j===(x>.4?i:Math.max(0,k-1))?"#171612":"#f4efe5");$("names").style.opacity=$("pill").style.opacity=1-span(u,3.95,4.2)
+  names.forEach((n,j)=>n.style.color=j===(x>.4?i:Math.max(0,k-1))?"#171612":"#f4efe5");$("names").style.opacity=$("pill").style.opacity=SHORT?1:1-span(u,3.95,4.2)
  },
  wall(t){
   const u=t-13.2,k=(1/12)**both(span(u,0,2.1))*(1-.06*span(u,1.6,3.8));$("cells").style.transform=`scale(${k})`
   $("shade").style.opacity=.86*out(span(u,1.35,2));const x=out(span(u,1.5,2.1));$("claim").style.opacity=x;$("claim").style.transform=`translateY(${mix(40,0,x)}px)`
  },
  end(t){
-  const u=t-17,x=out(span(u,.05,.6)),text="biblefont.henry.ink";$("title").style.opacity=x;$("title").style.transform=`translateY(${mix(36,0,x)}px)`
+  const u=t-CUTS.end[0],x=out(span(u,.05,.6)),text="biblefont.henry.ink";$("title").style.opacity=x;$("title").style.transform=`translateY(${mix(36,0,x)}px)`
   $("address").textContent=text;W.address??=$("address").offsetWidth;$("address").textContent=typed(t,TYPING.address,text);place($("address"),MID-W.address/2,G.address[1])
   place($("c2"),MID-W.address/2+$("address").offsetWidth+8,G.address[1]+G.address[0]*.1,7,G.address[0]*1.04);$("c2").style.opacity=t<TYPING.address[0]?0:1
  }
@@ -98,9 +98,9 @@ const scenes={
 const seek=t=>{for(const [id,[a,b]] of Object.entries(CUTS)){const on=t>=a&&t<b;$(id).style.visibility=on?"visible":"hidden";for(const el of $(id).querySelectorAll("[style*=visibility]"))if(!on)el.style.visibility="";if(on)scenes[id](t)}
  for(const id of ["languages","end"]){const a=CUTS[id][0],x=both(span(t,a-.32,a));if(t>=a-.32&&t<a){$(id).style.visibility="visible";scenes[id](a);$(id).style.clipPath=`inset(${(1-x)*100}% 0 0 0)`}else $(id).style.clipPath=""}}
 const cues=()=>{
- const keys=([start,rate],text)=>[...text].flatMap((c,i)=>/\s/.test(c)?[]:[{kind:"key",t:start+rate*(i+1)}]),l=CUTS.languages[0],w=CUTS.wall[0],e=CUTS.end[0]
- return {length:LENGTH,cues:[...keys(TYPING.one,"This font knows"),...keys(TYPING.two,"Luke 2:11"),{kind:"open",t:OPEN[0],end:OPEN[0]+.21},...keys(TYPING.three,"by heart."),{kind:"zoom",t:3.62,end:4.5},{kind:"grow",t:4.85,end:6.15},{kind:"open",t:OPEN[1],end:OPEN[1]+.21},{kind:"sweep",t:l-.32,end:l},
-  ...TONGUES.map((_,index)=>({kind:"language",t:l+index*.5,index,of:TONGUES.length})),{kind:"pull",t:w,end:w+2.1},{kind:"claim",t:w+1.5},{kind:"sweep",t:e-.32,end:e},{kind:"title",t:e+.05},...keys(TYPING.address,"biblefont.henry.ink")]}}
+ const keys=([start,rate],text)=>[...text].flatMap((c,i)=>/\s/.test(c)?[]:[{kind:"key",t:start+rate*(i+1)}]),l=CUTS.languages[0],w=CUTS.wall?.[0],e=CUTS.end[0]
+ return {length:LENGTH,cues:[...keys(TYPING.one,"This font knows"),...keys(TYPING.two,"Luke 2:11"),{kind:"open",t:OPEN[0],end:OPEN[0]+.21},...keys(TYPING.three,"by heart."),...SHORT?[]:[{kind:"zoom",t:3.62,end:4.5},{kind:"grow",t:4.85,end:6.15},{kind:"open",t:OPEN[1],end:OPEN[1]+.21}],{kind:"sweep",t:l-.32,end:l},
+  ...TONGUES.map((_,index)=>({kind:"language",t:l+index*STEP,index,of:TONGUES.length})),...SHORT?[]:[{kind:"pull",t:w,end:w+2.1},{kind:"claim",t:w+1.5}],{kind:"sweep",t:e-.32,end:e},{kind:"title",t:e+.05},...keys(TYPING.address,"biblefont.henry.ink")]}}
 const frame=()=>new Promise(requestAnimationFrame),fresh=async t=>{document.body.style.display="none";await frame();await frame();document.body.style.display="";seek(t);await frame()}
 if(location.hash==="#play")ready.then(()=>{const from=performance.now(),tick=()=>{seek((performance.now()-from)/1000%LENGTH);requestAnimationFrame(tick)};tick()})
 </script>
