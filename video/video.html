@@ -28,8 +28,8 @@ p,span,i,b{position:absolute;white-space:pre;font-weight:400;font-style:normal}
 const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x)),span=(t,a,b)=>clamp((t-a)/(b-a)),mix=(a,b,x)=>a+(b-a)*x
 const out=x=>1-(1-x)**4,both=x=>x<.5?8*x**4:1-(2-2*x)**4/2
 const QUERY=new URLSearchParams(location.search),TALL=QUERY.has("tall"),SHORT=QUERY.has("short")
-const LENGTH=SHORT?9:19.4,CUTS=SHORT?{story:[0,99]}:{hook:[0,4.5],size:[4.5,9],languages:[9,13.2],wall:[13.2,17],end:[17,99]}
-const STORY=[["Luke 1:31",.15,.055,.95,2.05],["Luke 2:7",2.4,.05,3,3.95],["Luke 2:11",4.25,.045,4.85,5.65],["Matthew 2:10",5.9,.04,6.55]].map(([ref,at,rate,open,more])=>({ref:ref.replace(" ","\u00a0"),type:[at,rate],open,more})),LINK=7.35
+const LENGTH=SHORT?10.2:19.4,CUTS=SHORT?{story:[0,99]}:{hook:[0,4.5],size:[4.5,9],languages:[9,13.2],wall:[13.2,17],end:[17,99]}
+const STORY=[["This font knows",.1,.035],["the Bible.",.68,.04],["Luke 1:31",1.55,.055,2.3,3.35],["Luke 2:7",3.7,.05,4.3,5.2],["Luke 2:11",5.5,.045,6.1,6.9],["Matthew 2:10",7.15,.04,7.8]].map(([text,at,rate,open=Infinity,more=Infinity])=>({ref:open<Infinity?text.replace(" ","\u00a0"):text,type:[at,rate],open,more})),LINK=8.5
 const TONGUES=[["Spanish","Español"],["French","Français"],["German","Deutsch"],["Russian","Русский"],["Chinese","中文"],["Arabic","العربية"],["Original","Ἑλληνική"],["English","English"]]
 const TYPING={one:[.1,.035],two:[.66,.065],three:[2.8,.045],address:[17.15,.025]},OPEN=[1.85,6.45]
 const typed=(t,[start,rate],text)=>text.slice(0,Math.floor(clamp((t-start)/(rate*text.length))*text.length+1e-6))
@@ -37,7 +37,7 @@ const place=(el,x,y,w,h)=>{el.style.left=x+"px";el.style.top=y+"px";if(w!=null)e
 const blink=(t,since)=>((t-since)%1.06)<.6?1:0
 const edge=(el,s)=>{const last=s.slice(s.lastIndexOf("\n")+1);if(!last)return 0;const r=document.createRange(),n=el.firstChild;r.setStart(n,s.length-last.length);r.setEnd(n,s.length);return r.getBoundingClientRect().width}
 const swap=(from,to,t)=>{const x=out(span(t,.03,.21));from.style.opacity=1-span(t,0,.06);from.style.visibility=t<.06?"":"hidden";to.style.visibility=t>=0?"":"hidden";to.style.opacity=x;to.style.transform=`scale(${mix(.96,1,x)})`}
-const G=TALL?{w:1080,h:1920,letter:205,left:74,top:330,lines:["This font","knows"],middle:800,scale:4.5,slider:1210,verse:[936,205],verseY:760,names:[1200,1290],pitch:[1200,1400],reach:[6,9],story:[70,240,4],claim:[205,340,"The whole\nBible.\nOne font\nfile."],title:[200,668],address:[94,950]}
+const G=TALL?{w:1080,h:1920,letter:205,left:74,top:330,lines:["This font","knows"],middle:800,scale:4.5,slider:1210,verse:[936,205],verseY:760,names:[1200,1290],pitch:[1200,1400],reach:[6,9],story:[70,240,6],claim:[205,340,"The whole\nBible.\nOne font\nfile."],title:[200,668],address:[94,950]}
  :{w:1920,h:1080,letter:236,left:124,top:78,lines:["This font knows"],middle:430,scale:7,slider:900,verse:[1180,215],verseY:440,names:[940],pitch:[1800,1050],reach:[7,7],story:[110,30,3],claim:[190,270,"The whole Bible.\nOne font file."],title:[250,300],address:[112,635]}
 document.body.style.setProperty("--w",G.w+"px");document.body.style.setProperty("--h",G.h+"px");document.body.style.setProperty("--slider",G.slider+"px")
 const F=G.letter,L=G.left,TOP=G.top,H=F*1.3,MID=G.w/2,N=G.lines.length
@@ -47,7 +47,7 @@ const ready=(async()=>{
  for(const [id,n] of [["one",0],["ghost",N],["verse",N],["three",N+1]]){$(id).style.fontSize=F+"px";$(id).style.lineHeight="1.3";place($(id),L,TOP+n*H)}
  $("verse").textContent=$("ghost").textContent="Luke\u00a02:11";W.verse=$("verse").offsetWidth;W.ghost=$("ghost").offsetWidth
  STORY.forEach(s=>{s.parts=[["shut",s.ref],["open",s.ref],["shut","\u2026"]].map(([kind,text])=>{const p=document.createElement("p");p.className=kind;p.textContent=text;p.style.cssText="font-size:100px;line-height:1.3";$("page").append(p);return p})})
- const [left,top]=G.story,size=Math.min(250,(G.w-2*left)/Math.max(...STORY.map(({parts:[,verse,dots]})=>(verse.offsetWidth+dots.offsetWidth)/100+.06)));W.size=size
+ const [left,top]=G.story,size=Math.min(250,(G.w-2*left)/Math.max(...STORY.map(({open,parts:[plain,verse,dots]})=>(open<Infinity?verse.offsetWidth+dots.offsetWidth:plain.offsetWidth)/100+.06)));W.size=size
  STORY.forEach(({parts},i)=>{for(const p of parts){p.style.fontSize=size+"px";place(p,left,top+i*size*1.3)}parts[2].style.left=left+parts[1].offsetWidth+size*.04+"px"})
  const caret=document.createElement("i");caret.className="caret";caret.id="c3";$("page").append(caret)
  $("bridge").style.fontSize="100px";W.ref=$("bridge").offsetWidth/100
@@ -115,7 +115,7 @@ const scenes={
 const seek=t=>{for(const [id,[a,b]] of Object.entries(CUTS)){const on=t>=a&&t<b;$(id).style.visibility=on?"visible":"hidden";for(const el of $(id).querySelectorAll("[style*=visibility]"))if(!on)el.style.visibility="";if(on)scenes[id](t)}
  for(const id of ["languages","end"])if(CUTS[id]){const a=CUTS[id][0],x=both(span(t,a-.32,a));if(t>=a-.32&&t<a){$(id).style.visibility="visible";scenes[id](a);$(id).style.clipPath=`inset(${(1-x)*100}% 0 0 0)`}else $(id).style.clipPath=""}}
 const cues=()=>{
- if(SHORT)return {length:LENGTH,cues:STORY.flatMap(({ref,type:[at,rate],open,more})=>[...[...ref].flatMap((c,i)=>/\s/.test(c)?[]:[{kind:"key",t:at+rate*(i+1)}]),{kind:"open",t:open,end:open+.21},...more?[{kind:"key",t:more}]:[]])}
+ if(SHORT)return {length:LENGTH,cues:STORY.flatMap(({ref,type:[at,rate],open,more})=>[...[...ref].flatMap((c,i)=>/\s/.test(c)?[]:[{kind:"key",t:at+rate*(i+1)}]),...open<Infinity?[{kind:"open",t:open,end:open+.21}]:[],...more<Infinity?[{kind:"key",t:more}]:[]])}
  const keys=([start,rate],text)=>[...text].flatMap((c,i)=>/\s/.test(c)?[]:[{kind:"key",t:start+rate*(i+1)}]),l=CUTS.languages[0],w=CUTS.wall[0],e=CUTS.end[0]
  return {length:LENGTH,cues:[...keys(TYPING.one,"This font knows"),...keys(TYPING.two,"Luke 2:11"),{kind:"open",t:OPEN[0],end:OPEN[0]+.21},...keys(TYPING.three,"by heart."),{kind:"zoom",t:3.62,end:4.5},{kind:"grow",t:4.85,end:6.15},{kind:"open",t:OPEN[1],end:OPEN[1]+.21},{kind:"sweep",t:l-.32,end:l},
   ...TONGUES.map((_,index)=>({kind:"language",t:l+index*.5,index,of:TONGUES.length})),{kind:"pull",t:w,end:w+2.1},{kind:"claim",t:w+1.5},{kind:"sweep",t:e-.32,end:e},{kind:"title",t:e+.05},...keys(TYPING.address,"biblefont.henry.ink")]}}
