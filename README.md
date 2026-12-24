@@ -2,7 +2,7 @@
 
 A font with a whole Bible inside. Type `John 3:16` at 36 px or larger and the verse appears, with no app, network or script.
 
-![The words "This font knows Luke 2:11 by heart", with the reference opened into the verse](share/card.png)
+![The words "This font knows Luke 2:11 by heart", with the reference opened into the verse](site/share/card.png)
 
 **Try it: https://biblefont.henry.ink**
 
@@ -40,7 +40,7 @@ On a web page:
 
 - One reference, one verse: `John 3:16`, `Jn 3:16`, `rev22:21`. Short names that are also words need a full stop: `Is. 6:8`.
 - A range such as `Prov 3:5-6` stays as typed.
-- `references.txt` has examples of what opens and what must not.
+- [`references.txt`](font/references.txt) has examples of what opens and what must not.
 - A verse that does not exist, such as `John 3:99`, gets a red underline at opening sizes.
 - In the two Berean fonts (`BibleFont`, `BibleFontEnglish`), first words plus an ellipsis open a verse: `For God so loved…`. It takes at least four words that only one verse begins with, or all of a shorter verse, at the start of a line or after a full stop, colon or quotation mark. 29,369 of 31,102 verses can be opened this way.
 
@@ -70,18 +70,18 @@ All but `BibleFont` also come as `.woff2` (about 3 to 4 MB): [example](https://b
 
 ## Build
 
-Needs [uv](https://docs.astral.sh/uv/). `check.sh` runs after a build of `BibleFont.otf`, and on a Mac with Xcode or its command line tools it also checks how macOS and Safari's engine draw the font.
+Needs [uv](https://docs.astral.sh/uv/). `font/check.sh` runs after a build of `BibleFont.otf`, and on a Mac with Xcode or its command line tools it also checks how macOS and Safari's engine draw the font.
 
-    uv run build.py          # dist/BibleFont.otf
-    uv run build.py all      # every font
-    uv run build.py spanish arabic
-    sh check.sh              # or: sh check.sh all
+    uv run font/build.py          # dist/BibleFont.otf
+    uv run font/build.py all      # every font
+    uv run font/build.py spanish arabic
+    sh font/check.sh              # or: sh font/check.sh all
 
-The first build downloads about 95 MB of sources into `dist/`, and `all` or `check.sh` about 70 MB more. Every source file is pinned by hash, and a fresh clone on the same Mac built byte-identical fonts. `sh deploy.sh` publishes the site and uses the `cf` command; put your own account and domain in `cloudflare.config.ts` first.
+The first build downloads about 95 MB of sources into `dist/`, and `all` or `check.sh` about 70 MB more. Every source file is pinned by hash, and a fresh clone on the same Mac built byte-identical fonts. `sh site/deploy.sh` publishes the site and uses the `cf` command; put your own account and domain in `site/cloudflare.config.ts` first.
 
-`check.sh` compares what each reference opens with the source text. `try.html` and `scroll.html` need the default build. `index.html`, the site, is blank until you build `all`. `tools/video.html` is the launch video, recorded by `node tools/video.mjs` (Node 22 or later, ffmpeg, and Chrome, Chromium or Helium).
+`check.sh` compares what each reference opens with the source text. In `site/`, `try.html` and `scroll.html` need the default build, and `index.html` is blank until you build `all`. `video/video.html` is the launch video, recorded by `node video/video.mjs` (Node 22 or later, ffmpeg, and Chrome, Chromium or Helium).
 
-| File | Holds |
+| In `font/` | Holds |
 |---|---|
 | `sources.py`, `languages.py` | downloads, text cleaning, verse numbering |
 | `draw.py`, `grammar.py`, `cff2.py` | setting and packing verses |
@@ -114,8 +114,8 @@ The first build downloads about 95 MB of sources into `dist/`, and `all` or `che
 - Spanish, French, German, Russian and Arabic: [bible.helloao.org](https://bible.helloao.org). If a file changes or disappears, the build uses the copies in the [`sources-1` release](https://github.com/hzoo/bible-font/releases/tag/sources-1).
 - Chinese: the 1919 text, punctuated as printed, from the [church app](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/blob/2b8bd990ebbfe76b7e463bcad1421671d9754c05/docs/rights-records/cuv-1919-2026-10-27/README.md) that checked it against three other copies. The translators' notes are left out. Many Union Version files online are the 1988 edition, whose publisher claims copyright.
 
-A few plain typing errors in those files, such as missing spaces, are corrected in `languages.py`.
+A few plain typing errors in those files, such as missing spaces, are corrected in `font/languages.py`.
 
 ## Licence
 
-The code is MIT: see `LICENSE`. The font files are under the [SIL Open Font License 1.1](https://openfontlicense.org): use, share and change them, but do not sell them by themselves. Their letters come from Gelasio, Gentium Plus, Noto Serif Hebrew, PT Serif, Noto Serif SC and Amiri, whose notices are in `licenses/` and inside each font. The Bible texts are public domain. If you change the Berean wording, its publisher asks that you not call it Berean.
+The code is MIT: see `LICENSE`. The font files are under the [SIL Open Font License 1.1](https://openfontlicense.org): use, share and change them, but do not sell them by themselves. Their letters come from Gelasio, Gentium Plus, Noto Serif Hebrew, PT Serif, Noto Serif SC and Amiri, whose notices are in `font/licenses/` and inside each font. The Bible texts are public domain. If you change the Berean wording, its publisher asks that you not call it Berean.

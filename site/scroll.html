@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Bible Font</title>
 <style>
-@font-face{font-family:Bible;src:url(dist/BibleFont.otf)}
+@font-face{font-family:Bible;src:url(../dist/BibleFont.otf)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:grid;grid-template-rows:1fr auto;background:#fff;color:#191919;font:13px system-ui;overflow:hidden}
@@ -21,7 +21,7 @@ button[aria-pressed=true]{background:#191919;border-color:#191919;color:#fff}
 </style>
 <main tabindex=0 aria-label="Bible"><div></div></main>
 <footer><input id=at spellcheck=false autocomplete=off aria-label="Go to reference"><input id=place type=range min=0 step=1 value=0 aria-label="Place in the Bible"><div class=size><i></i><input id=size type=range min=12 max=96 step=.1 value=44 aria-label="Text size"></div><button aria-pressed=false>Original</button></footer>
-<script src=dist/books.js></script>
+<script src=../dist/books.js></script>
 <script>
 const $=s=>document.querySelector(s),view=$("main"),sheet=$("main div"),at=$("#at"),place=$("#place"),size=$("#size"),original=$("button")
 const starts=[],refs=BOOKS.flatMap(([name,,chapters],b)=>{let n=starts.at(-1)?.end??0;const first=chapters.map(v=>{const s=n;n+=v;return s});starts.push({first,end:n});return chapters.flatMap((v,c)=>Array.from({length:v},(_,i)=>`${name} ${c+1}:${i+1}`))})

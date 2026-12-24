@@ -5,7 +5,7 @@ from http.client import HTTPException
 from pathlib import Path
 from books import NAMES
 BOOKS="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
-ROOT=Path(__file__).parent;OUT=ROOT/"dist"
+ROOT=Path(__file__).resolve().parent;OUT=ROOT.parent/"dist"
 GOOGLE="https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/"
 HELLOAO="https://bible.helloao.org/api/"
 UNION="https://raw.githubusercontent.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/2b8bd990ebbfe76b7e463bcad1421671d9754c05/assets/bible/cuv1919/hans/{}.biblejson"
