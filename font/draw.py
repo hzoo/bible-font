@@ -263,7 +263,7 @@ def pack(bodies,programs,fonts):
 
 def needs(edition):
     cuts={t for side in EDITIONS[edition] for t,_ in side}
-    return {"latin.ttf","english.json","original.tsv",*(k+".ttf" for t in cuts for k in ([LANGUAGES[t].face] if t in LANGUAGES else ["latin","hebrew","greek"])),*(t+".json" for t in cuts if t in LANGUAGES)}
+    return {"latin.ttf","english.json","king.json","original.tsv",*(k+".ttf" for t in cuts for k in ([LANGUAGES[t].face] if t in LANGUAGES else ["latin","hebrew","greek"])),*(t+".json" for t in cuts if t in LANGUAGES)}
 
 def draw(edition):
     sides=EDITIONS[edition];cuts=defaultdict(list)

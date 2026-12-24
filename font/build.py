@@ -13,10 +13,10 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables.DefaultTable import DefaultTable
 from books import NAMES,WORDS,aliases
-from keys import keys,table
+from keys import keys,phrases,table
 from draw import LIT,drawing,needs,EDITIONS,FLAGSHIP,UNITS,TOP,BOTTOM,ROOM
 from languages import LANGUAGES
-from sources import collect,OUT,ROOT,text
+from sources import collect,king,OUT,ROOT,text
 OPEN_AT,SMALL,LARGE=36,12,144
 SHUT,WIDE=100,200
 EPOCH="1798000000"
@@ -58,6 +58,7 @@ def rules(font_chars,chapters,wide):
     f.append("feature ccmp { "+" ".join(f"lookup {l};" for l in main)+" } ccmp; feature zz01 { "+" ".join(f"lookup {l};" for l in main+["tongue"])+" } zz01;");f.append(f"@closing=[{' '.join(map(g,CLOSING))}]; lookup close {{ {close} pos hidden' -{2*space} blank blank; pos hidden' -{space} blank; pos hidden' -{space} space.r [gone @num @chap]; pos gone' -{hug} @closing; }} close; lookup later {{ pos [@verse @original] 300; }} later; lookup shift {{ pos @closing <-300 0 0 0>; }} shift; lookup release {{ pos @closing <-300 0 -300 0>; }} release; lookup hold {{ {S} {' '.join(hold)} }} hold; feature kern {{ lookup close; lookup hold; }} kern;")
     return "\n".join(f)
 
+def inside(): return phrases((ROOT/"phrases.txt").read_text().splitlines(),keys(plain()),plain(),king())
 def plain(): return [v for bk in text()["english"] for ch in bk for v in ch]
 
 def firsts(chapters):
@@ -110,23 +111,25 @@ def add_tables(font,chars,chapters):
     gaps=([],[SPACE])
     put("opening",chain(font.getGlyphID,{g:START+n for g,n in book.items()},{START+n:[([],[*gap,c],[1],[(0,leap[c-1]),(1+len(gap),chosen)]) for c in range(1,n+1) for gap in gaps] for n in set(book.values())},{},{"colon.r":1},{**marks,**number}))
     put("verse",chain(font.getGlyphID,{v:START+n for v,(_,_,n) in zip(first,chapters)},{START+n:[([],[*gap,CHAPTER,COLON,k],[],[(0,step[k-1])]+[(1+len(gap)+i,gone) for i in range(3)]) for k in range(1,n+1) for gap in gaps] for n in {n for _,_,n in chapters}},{},{},{**marks,**number}))
-    if speaks: phrases(font,chars,chapters,put,BOOK,leap,step)
+    if speaks: speak(font,chars,chapters,put,BOOK,leap,step)
     gsub.LookupList.LookupCount=len(lookups)
 
-def phrases(font,chars,chapters,put,BOOK,leap,step):
+def speak(font,chars,chapters,put,BOOK,leap,step):
     where=[(b,c,v) for b,c,n in chapters for v in range(n)]
     lit={c:i for i,c in enumerate("abcdefghijklmnopqrstuvwxyz ",1)};shape={"lit."+chars[ord(c)]:lit.get(c.lower(),27) for c in LIT[:-4]}
-    letters={g:c for g,c in shape.items() if c<27};guard={**{g:1 for g in letters},"lit."+chars[32]:2,"lit."+chars[ord("-")]:2,"lit."+chars[0x2013]:2,"lit."+chars[0x2014]:2}
+    letters={g:c for g,c in shape.items() if c<27};guard={**{g:1 for g in letters},"lit."+chars[32]:2,"lit."+chars[ord("-")]:2,"lit."+chars[0x2013]:2,"lit."+chars[0x2014]:2,**{f"v{i:05d}":1 for i in range(1,len(where)+1)}}
     end={**{g:1 for g,c in shape.items() if c==27},chars[ord(".")]:1,chars[ord("…")]:1}
-    tables=[];sets=defaultdict(list);size=0
+    tables=[];sets=defaultdict(list);size=0;stop={chars[ord(".")]:1,chars[ord("…")]:1}
     for c in range(1,27): sets[c]+=[([1],[],[],[]),([2,1],[],[],[]),([2,2],[],[],[])]
-    def flush():
+    def flush(end):
         nonlocal sets,size
         tables.append(chain(font.getGlyphID,{g:c for g,c in letters.items() if c in sets},dict(sets),guard,end,shape));sets=defaultdict(list);size=0
-    for w,i in sorted(keys(plain()).items()):
+    for rows,end in ((keys(plain()),end),(inside(),stop)):
+      for w,i in sorted(rows.items()):
         p=" ".join(w);b,c,k=where[i];sets[lit[p[0]]].append(([],[lit[x] for x in p[1:]],[1],[(0,BOOK+b),(0,leap[c-1]),(0,step[k])]));size+=24+2*len(p)
-        if size>40000: flush()
-    flush();put("phrase",*tables)
+        if size>40000: flush(end)
+      flush(end)
+    put("phrase",*tables)
 
 def vary(font):
     gsub=font["GSUB"].table;records=gsub.FeatureList.FeatureRecord
@@ -183,7 +186,7 @@ def main(edition):
     raw=DefaultTable("CFF2");raw.data=d["cff2"];font["CFF2"]=raw;font.sfntVersion="OTTO"
     path=OUT/f"{file}.otf";font.save(path)
     if edition!=FLAGSHIP: font.flavor="woff2";font.save(path.with_suffix(".woff2"))
-    if edition==FLAGSHIP: books=[[n,aliases(n),[v for b,_,v in chapters if b==i]] for i,n in enumerate(NAMES,1)];(OUT/"books.js").write_text(f"const BOOKS={json.dumps(books,separators=(',',':'))}\n");(OUT/"words.js").write_text(f'const WORDS="{table(plain())}"\n')
+    if edition==FLAGSHIP: books=[[n,aliases(n),[v for b,_,v in chapters if b==i]] for i,n in enumerate(NAMES,1)];(OUT/"books.js").write_text(f"const BOOKS={json.dumps(books,separators=(',',':'))}\n");(OUT/"words.js").write_text(f'const WORDS="{table(keys(plain()),inside())}"\n')
     size={t:r.length for t,r in TTFont(path).reader.tables.items() if r.length>5000}
     print(f"{edition}: {len(order)} glyphs, {path.stat().st_size:,} bytes, {time.time()-start:.0f}s {size}")
 if __name__=="__main__":

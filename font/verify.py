@@ -14,7 +14,7 @@ from build import about
 from draw import ARABIC,BOOKS,EDITIONS,FACES,FLAGSHIP
 from keys import keys,mark
 from languages import LANGUAGES,translation
-from sources import OUT,ROOT,source,text
+from sources import king,OUT,ROOT,source,text
 def file(edition): return OUT/f"{about(edition)[0]}.otf"
 def opened(edition,**axes): f=hb.Font(hb.Face(file(edition).read_bytes()));f.set_variations(axes);return f
 OPEN,SHUT=40,35
@@ -264,9 +264,16 @@ def openings(edition):
         if n%9==0:
             for s in (p,p+".",p+" and more. ",p[:-1]+"q…"): assert not got(live,s),("opened uncalled",s)
             assert not got(small,p+"…"),("opens when small",p)
-    assert len(known)==n
+    others=[f" {bare(v)} " for v in verses],[f" {bare(v)} " for v in king()];inner=set()
+    for p in (ROOT/"phrases.txt").read_text().splitlines():
+        [i]={i for b in others for i,v in enumerate(b) if f" {p} " in v}
+        for q in {a+p for a in ("","the ","a ") if any(f" {a}{p} " in b[i] for b in others)}:
+            for s in (q+"…",q.capitalize()+"...",q.upper()+"…",f"He wrote: “{q}…”"): assert got(live,s)==[i],(edition,s,got(live,s),i)
+            for s in (q,q+".",q+" and so on…",q+"s…",q[:-1]+"…","x"+q+"…","I know "+q+"…"): assert not got(live,s),("opened uncalled",s)
+            assert not got(small,q+"…"),("opens when small",q);assert known.get(mark(q+"."))==i,q;inner.add(q)
+    assert len(known)==n+len(inner)
     for s,want in (("For God so…",0),("For God so lov…",0),("I know that for God so loved…",0),("He wrote: “For God so loved…”",1),("The LORD is my shepherd, I shall not want…",1),("Jesus wept…",1),("The quick brown fox…",0)): assert len(got(live,s))==want,(s,got(live,s))
-    return f"{edition}: {n} openings bring up their verse, {len(reached)} verses in all"
+    return f"{edition}: {n} openings and {len(inner)} phrases bring up their verse"
 
 def places():
     books=json.loads((OUT/"books.js").read_text().removeprefix("const BOOKS="));got=[f"{n} {c}:{v}" for n,_,ch in books for c,k in enumerate(ch,1) for v in range(1,k+1)]

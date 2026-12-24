@@ -15,6 +15,7 @@ PINS={
     "greek.ttf":(GOOGLE+"gentiumplus/GentiumPlus-Regular.ttf","845e06bb4673a908a5f3b3b4ac9f38841750a07faa9aa45bfcb5796893346f0b"),
     "hebrew.ttf":(GOOGLE+"notoserifhebrew/NotoSerifHebrew%5Bwdth,wght%5D.ttf","93caef921360788dc3b0e32136bb26f16bc57717ec482d48fc7fd43820617165"),
     "english.json":(ARCHIVE+"20261027220202id_/https://bible.helloao.org/api/BSB/complete.json","d02b81e78441f5ae5dadec0688ad8596cde6793c28f52ab711d901a855698b6a"),
+    "king.json":(HELLOAO+"eng_kjv/complete.json","7dc43da7a0e93c66889ae78d3c5771d7e5731534c2bfe37c74c2c485136af262"),
     "original.tsv":("https://bereanbible.com/bsb_tables.tsv","aa2a9a0f004d015738cd1839c7c56c3be2549e0d4f4537090c2017268c223c60"),
     "spanish.json":(HELLOAO+"spa_r09/complete.json","6955ad66ea7da9753a49505e3bd622698a36a1a87db97fdaf378c6109517027c"),
     "french.json":(HELLOAO+"fra_lsg/complete.json","639e9f9944840593f739cb3a266e2bbe786634f79960f0d9101640d18412555a"),
@@ -78,6 +79,14 @@ def english():
                 verses[it["number"]]=title+re.sub(" ?— ?","—",re.sub(r" +(?=[”’\)\],.;:!?])","",line));title=""
             chapters.append([verses.get(i,"") for i in range(1,max(verses)+1)])
         out.append(chapters)
+    return out
+
+def king():
+    out=[]
+    for book in json.loads(source("king.json").read_text())["books"]:
+        for ch in book["chapters"]:
+            for it in ch["chapter"]["content"]:
+                if it["type"]=="verse": out.append(" ".join(x if isinstance(x,str) else x.get("text","") for x in it["content"]))
     return out
 
 def omitted(chapters):

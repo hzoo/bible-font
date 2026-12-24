@@ -117,7 +117,9 @@ const memory=new Map,remember=new Promise(done=>{const s=document.createElement(
 };s.onerror=done;document.head.append(s)})
 const recall=s=>{
  if(!/^\p{L}[\p{L}\s,;'’–—-]*…$/u.test(s))return null
- let h=0x811c9dc5;for(const c of s.toLowerCase().replace(/[,;'’…]/g,"").replace(/[\s–—-]/g," ").match(/ ?[^ ]*/g).slice(0,14)){for(const x of c)h=Math.imul(h^x.charCodeAt(),0x01000193)>>>0;if(memory.has(h))return memory.get(h)}
+ let h=0x811c9dc5;const add=x=>h=Math.imul(h^x.charCodeAt(),0x01000193)>>>0,words=s.toLowerCase().replace(/[,;'’…]/g,"").replace(/[\s–—-]/g," ").match(/ ?[^ ]+/g)
+ for(const w of words.slice(0,14)){[...w].forEach(add);if(memory.has(h))return memory.get(h)}
+ add(".");if(words.length<=14&&memory.has(h))return memory.get(h)
  return null
 }
 const cuts=s=>[0,...[...s.matchAll(/(?:[^\p{L}\d.:]|:(?!\d))(?=\S)/gu)].map(m=>m.index+1)]
