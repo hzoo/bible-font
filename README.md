@@ -79,7 +79,7 @@ Needs [uv](https://docs.astral.sh/uv/). `font/check.sh` runs after a build of `B
 
 The first build downloads about 95 MB of sources into `dist/`, and `all` or `check.sh` about 70 MB more. Every source file is pinned by hash, and a fresh clone on the same Mac built byte-identical fonts. `sh site/deploy.sh` publishes the site and uses the `cf` command; put your own account and domain in `site/cloudflare.config.ts` first.
 
-`check.sh` compares what each reference opens with the source text. In `site/`, `try.html` and `scroll.html` need the default build, and `index.html` is blank until you build `all`. `video/video.html` is the launch video, recorded by `node video/video.mjs`, with `short`, `tall` or both for other cuts (Node 22 or later, ffmpeg, and Chrome, Chromium or Helium).
+`check.sh` compares what each reference opens with the source text. In `site/`, `try.html` and `scroll.html` need the default build, and `index.html` is blank until you build `all`. `video/video.html` is the launch video, recorded by `node video/video.mjs`, with `short` or `start` for other cuts, and `tall` for a phone-shaped one (Node 22 or later, ffmpeg, and Chrome, Chromium or Helium).
 
 | In `font/` | Holds |
 |---|---|

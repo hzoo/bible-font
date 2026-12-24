@@ -1,7 +1,7 @@
 import {spawn,execFileSync} from "node:child_process"
 import {existsSync,mkdirSync,rmSync,writeFileSync,mkdtempSync} from "node:fs"
 import {tmpdir} from "node:os"
-const root=new URL("..",import.meta.url).pathname,FPS=60,WORKERS=3,args=process.argv.slice(2),modes=["short","tall"].filter(m=>args.includes(m)),tall=modes.includes("tall"),stills=args.filter(a=>!modes.includes(a)).map(Number),name=["biblefont",...modes].join("-"),[width,height]=tall?[1080,1920]:[1920,1080]
+const root=new URL("..",import.meta.url).pathname,FPS=60,WORKERS=3,args=process.argv.slice(2),modes=["short","start","tall"].filter(m=>args.includes(m)),tall=modes.includes("tall"),stills=args.filter(a=>!modes.includes(a)).map(Number),name=["biblefont",...modes].join("-"),[width,height]=tall?[1080,1920]:[1920,1080]
 const browser=process.env.BROWSER||["Google Chrome","Chromium","Helium"].map(b=>`/Applications/${b}.app/Contents/MacOS/${b}`).find(existsSync),work=mkdtempSync(tmpdir()+"/biblefont-"),wait=ms=>new Promise(r=>setTimeout(r,ms))
 const frames=work+"/frames";mkdirSync(frames);mkdirSync(root+"dist/video",{recursive:true})
 const open=async n=>{
