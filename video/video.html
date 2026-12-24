@@ -30,7 +30,7 @@ const out=x=>1-(1-x)**4,both=x=>x<.5?8*x**4:1-(2-2*x)**4/2
 const QUERY=new URLSearchParams(location.search),TALL=QUERY.has("tall"),START=QUERY.has("start"),SHORT=START||QUERY.has("short")
 const LENGTH=START?10.6:SHORT?10.2:19.4,CUTS=SHORT?{story:[0,99]}:{hook:[0,4.5],size:[4.5,9],languages:[9,13.2],wall:[13.2,17],end:[17,99]}
 const strokes=([at,rate],text,from=0)=>[...text.slice(from)].map((_,i)=>[at+rate*(i+1),text.slice(0,from+i+1)])
-const LINES=START?[["Only know",.1,.045],["how it starts?",.6,.04],["For God so loved…",1.75,.055,3],["Psalm 23:1",5.4,.05,8.1,Infinity,{text:"Psalm 23:99",at:6.05,undo:7.25,redo:7.7}]]
+const LINES=START?[["Only know",.1,.045],["how it starts?",.68,.04],["For God so loved…",1.75,.055,3],["Psalm 23:1",5.4,.05,8.1,Infinity,{text:"Psalm 23:99",at:6.05,undo:7.25,redo:7.7}]]
  :[["This font knows",.1,.035],["the Bible.",.68,.04],["Luke 1:31",1.55,.055,2.3,3.35],["Luke 2:7",3.7,.05,4.3,5.2],["Luke 2:11",5.5,.045,6.1,6.9],["Matthew 2:10",7.15,.04,7.8]]
 const STORY=LINES.map(([text,at,rate,open=Infinity,more=Infinity,wrong])=>{
  const solid=x=>open<Infinity?x.replaceAll(" ","\u00a0"):x,ref=solid(text);if(!wrong)return {ref,type:[at,rate],open,more,keys:strokes([at,rate],ref)}
