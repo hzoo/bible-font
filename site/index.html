@@ -188,7 +188,7 @@ const tidy=t=>{
 }
 const write=(t,n=Infinity)=>{verse.textContent=tidy(t);caret(n)}
 const slug=([b,c,v])=>`${BOOKS[b][0].toLowerCase().replaceAll(" ","-")}/${c+1}/${v+1}`,tongue=i=>FONTS[i][0]==="Original"?"original":FONTS[i][2],START=[42,2,15]
-const link=()=>font===0&&slug(place)===slug(START)?"/":`/${font?tongue(font)+"/":""}${slug(place)}`
+const link=()=>location.pathname==="/"&&font===0&&slug(place)===slug(START)?"/":`/${font?tongue(font)+"/":""}${slug(place)}`
 let posting=0,turned=0
 const address=()=>{clearTimeout(posting);if(location.protocol!=="file:"&&!typing)posting=setTimeout(()=>{if(link()!==location.pathname)history.replaceState(null,"",link());document.title=link()==="/"?"Bible Font":`${name(place)} · Bible Font`},200)}
 const draw=async(kind,d,text)=>{
