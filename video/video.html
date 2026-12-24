@@ -16,6 +16,9 @@ p,span,i,b{position:absolute;white-space:pre;font-weight:400;font-style:normal}
 #say,#claim,#title{left:0;width:var(--w);text-align:center}#say{top:calc(var(--slider) + 42px);font-size:66px}
 #pill{height:76px;border-radius:14px;background:#a3ccb4}#names p{font-size:42px;font-weight:500;line-height:76px;padding:0 26px}
 #cells{position:absolute}#shade{inset:0;background:var(--green)}#claim{line-height:1.4}#address,#link{color:var(--green)}#link{font-size:52px;line-height:1.3;bottom:34px;left:0;width:var(--w);text-align:center}
+.tall #pt{top:calc(var(--slider) - 142px);font-size:96px}.tall #say{top:calc(var(--slider) + 56px);font-size:92px}
+.tall #dot{width:52px;height:52px;margin:-8px}.tall #track,.tall #done{height:6px}
+.tall #names p{font-size:50px;line-height:92px;padding:0 23px}.tall #pill{height:92px;border-radius:18px}
 </style>
 <section id=hook><div id=camera style="position:absolute;inset:0"><p id=one class=shut></p><p id=ghost class=shut></p><p id=verse class=open></p><p id=three class=shut></p><i class=caret id=c1></i></div><p id=bridge class=shut>Luke&nbsp;2:11</p></section>
 <section id=size><p id=grow></p><p id=was class=shut></p><i id=track></i><i id=done></i><i id=tick></i><i id=dot></i><p id=pt class=shut></p><p id=say class=shut></p></section>
@@ -44,9 +47,9 @@ const place=(el,x,y,w,h)=>{el.style.left=x+"px";el.style.top=y+"px";if(w!=null)e
 const blink=(t,since)=>((t-since)%1.06)<.6?1:0
 const edge=(el,s)=>{const last=s.slice(s.lastIndexOf("\n")+1);if(!last)return 0;const r=document.createRange(),n=el.firstChild;r.setStart(n,s.length-last.length);r.setEnd(n,s.length);return r.getBoundingClientRect().width}
 const swap=(from,to,t)=>{const x=out(span(t,.03,.21));from.style.opacity=1-span(t,0,.06);from.style.visibility=t<.06?"":"hidden";to.style.visibility=t>=0?"":"hidden";to.style.opacity=x;to.style.transform=`scale(${mix(.96,1,x)})`}
-const G=TALL?{w:1080,h:1920,letter:205,left:74,top:330,lines:["This font","knows"],middle:800,scale:4.5,slider:1210,verse:[936,205],verseY:760,names:[1200,1290],pitch:[1200,1400],reach:[6,9],story:[70,240,6],claim:[205,340,"The whole\nBible.\nOne font\nfile."],title:[200,668],address:[94,950]}
+const G=TALL?{w:1080,h:1920,letter:205,left:74,top:410,lines:["This font","knows"],middle:830,scale:4.5,slider:1270,verse:[936,205],verseY:800,names:[1270,1384],pitch:[1200,1400],reach:[6,9],story:[70,240,6],claim:[205,380,"The whole\nBible.\nOne font\nfile."],title:[212,690],address:[106,985]}
  :{w:1920,h:1080,letter:236,left:124,top:78,lines:["This font knows"],middle:430,scale:7,slider:900,verse:[1180,215],verseY:440,names:[940],pitch:[1800,1050],reach:[7,7],story:[110,30,3],claim:[190,270,"The whole Bible.\nOne font file."],title:[250,300],address:[112,635]}
-document.body.style.setProperty("--w",G.w+"px");document.body.style.setProperty("--h",G.h+"px");document.body.style.setProperty("--slider",G.slider+"px")
+document.body.classList.toggle("tall",TALL);document.body.style.setProperty("--w",G.w+"px");document.body.style.setProperty("--h",G.h+"px");document.body.style.setProperty("--slider",G.slider+"px")
 const F=G.letter,L=G.left,TOP=G.top,H=F*1.3,MID=G.w/2,N=G.lines.length
 const W={}
 const ready=(async()=>{
