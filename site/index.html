@@ -84,8 +84,8 @@ nav{margin-bottom:calc(10px + env(safe-area-inset-bottom))}
 #also{font-style:normal}
 @media(prefers-reduced-motion){#fonts .wait{animation:none;opacity:.6}#fonts::before{transition:none}#verse.end::after{animation:none}}
 </style>
-<main><span id=verse class=end contenteditable=plaintext-only role=textbox aria-label="Type a reference, or in English a verse's first words" spellcheck=false autocorrect=off autocapitalize=off enterkeyhint=go></span><div id=hint><p id=tell role=status></p><div id=keys aria-hidden=true>
-<span data-use=type><b class=board>Type a verse<i id=also> or its first words</i></b><b class=touch>Tap to type a verse</b></span>
+<main><span id=verse class=end contenteditable=plaintext-only role=textbox aria-label="Type a reference, or in English a verse's first words and three dots" spellcheck=false autocorrect=off autocapitalize=off enterkeyhint=go></span><div id=hint><p id=tell role=status></p><div id=keys aria-hidden=true>
+<span data-use=type><b class=board>Type a verse<i id=also> or its first words...</i></b><b class=touch>Tap to type a verse</b></span>
 <span data-use=side><kbd class=board><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></kbd><kbd class=board><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></kbd><b class=board>Verse</b><b class=touch>Swipe for the next</b></span>
 <span data-use=rise class=board><kbd><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></kbd><kbd><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></kbd>Font</span>
 </div></div></main>
@@ -132,7 +132,7 @@ const spans=(s,any=!font)=>{
  return out
 }
 const seen=s=>spans(s).at(-1)?.at||null,alone=s=>{const [a,b]=spans(s);return !!a&&!b&&!a.i&&!s.slice(a.end).trim()}
-const dots=(s,typed)=>{const t=s.replace(/[.…]+$/,"")+"…",last=spans(t).at(-1);return !!last?.said&&(typed||!last.i)&&last.end===t.length}
+const dots=s=>{const t=s.replace(/\.{3}$/,"…"),last=spans(t).at(-1);return last?.said&&last.end===t.length?t:s}
 const count=(n,what)=>`${n} ${what}${n===1?"":"s"}`
 const guide=s=>{
  const m=s.match(/^\s*(\d?\D+?)\s*(?:(\d+)(?::(\d*))?)?$/),said=m&&plain(m[1]);if(!said||said.length<2)return null
@@ -159,7 +159,7 @@ const mark=()=>{const b=fonts.children[font];fonts.style.setProperty("--left",b.
 const note=()=>{const g=clue(verse.textContent);if(g)tell.textContent=g.say;hint.classList.toggle("tells",!!g);hint.classList.toggle("wrong",!!g?.wrong);return !!g?.wrong}
 let opened=false
 const letters=()=>{fit();move(note()?"wrong":opened&&"close");opened=false}
-let added=false,place=[42,2,15],font=0,shown=0,fresh=true,typing=0
+let place=[42,2,15],font=0,shown=0,fresh=true,typing=0
 const COLUMN=5.4,LETTER=1/3
 let script="",big=false
 const width=el=>el.getBoundingClientRect().width/100
@@ -178,8 +178,7 @@ const fit=()=>{
  for(;;size*=.92){verse.style.width=room+"px";verse.style.fontSize=size+"px";high=verse.getBoundingClientRect().height-4*size;if(high<=H-108||size<12)break}
  verse.style.left=Math.min(left,pad)+"px";verse.style.top=Math.min(H/2-1.95*size,H-54-high)-2*size+"px"
 }
-const tail=()=>verse.textContent.length-(dots(verse.textContent)&&verse.textContent.endsWith("…")?1:0)
-const caret=n=>{const t=verse.firstChild,s=getSelection();if(document.activeElement===verse)s.collapse(t||verse,t?Math.min(n,tail()):0)}
+const caret=n=>{const t=verse.firstChild,s=getSelection();if(document.activeElement===verse)s.collapse(t||verse,t?Math.min(n,t.length):0)}
 const spot=()=>{const s=getSelection();return s.focusNode===verse.firstChild&&s.focusNode?s.focusOffset:s.focusNode===verse&&s.focusOffset?verse.textContent.length:0}
 const space=t=>t.replace(/\s/g,"\u00a0")
 const tidy=t=>{
@@ -229,11 +228,10 @@ const focus=()=>{verse.focus({preventScroll:true});caret(Infinity)}
 verse.addEventListener("beforeinput",e=>{
  if(e.inputType==="insertParagraph"||e.inputType==="insertLineBreak"){e.preventDefault();return}
  if(e.inputType.startsWith("insert")&&(fresh||alone(verse.textContent)&&/:\d+$/.test(verse.textContent)&&/^\p{L}/u.test(e.data||"")))getSelection().selectAllChildren(verse)
- else if(getSelection().isCollapsed&&spot()>tail())caret(Infinity)
  fresh=false;big=false;script="";used("type")
 })
 verse.addEventListener("input",e=>{
- if(!e.isComposing){const s=verse.textContent,bare=s.replace(/[.…]+$/,""),on=dots(s),typed=s.endsWith("...")&&dots(s,true),next=tidy(on||typed?bare+"…":added?bare:s);added=on;if(next!==s||verse.childNodes.length>1||verse.firstElementChild)write(next,spot())}
+ if(!e.isComposing){const s=verse.textContent,next=tidy(dots(s));if(next!==s||verse.childNodes.length>1||verse.firstElementChild)write(next,spot())}
  const p=seen(verse.textContent);if(p){const same=opened&&""+p===""+place;place=p;draw(same?"":"open")}else letters()
 })
 verse.addEventListener("copy",e=>{e.preventDefault();e.clipboardData.setData("text/plain",getSelection().toString().replaceAll("\u00a0"," "))})
@@ -283,7 +281,7 @@ const intro=async()=>{
  }
  fresh=false;play()
 }
-document.addEventListener("selectionchange",()=>{const s=getSelection();verse.classList.toggle("end",document.activeElement!==verse||s.isCollapsed&&spot()>=tail())})
+document.addEventListener("selectionchange",()=>{const s=getSelection();verse.classList.toggle("end",document.activeElement!==verse||s.isCollapsed&&spot()===verse.textContent.length)})
 const halt=e=>{
  if(!typing)return
  const keep=!verse.classList.contains("shut")&&seen(verse.textContent)&&(e.type==="pointerdown"?e.target.closest("nav"):e.key.startsWith("Arrow"));settle()
