@@ -19,17 +19,17 @@ def file(edition): return OUT/f"{about(edition)[0]}.otf"
 def opened(edition,**axes): f=hb.Font(hb.Face(file(edition).read_bytes()));f.set_variations(axes);return f
 OPEN,SHUT=40,35
 ROWS={"latin":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"greek":((.39,.46,2,7),(.31,.39,3,14),(.25,.29,4,14)),"hebrew":((.4,.56,2,14),(.3,.41,3,14)),
-    "cyrillic":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"chinese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"arabic":((.36,.56,2,8),(.3,.49,2,8),(.27,.38,3,14),(.22,.35,3,14),(.18,.27,4,16))}
-PAGES={"latin":(.333,.44),"greek":(.31,.45),"hebrew":(.3,.48),"cyrillic":(.333,.44),"chinese":(.31,.47),"arabic":(.3,.54)}
+    "cyrillic":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"chinese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"japanese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"arabic":((.36,.56,2,8),(.3,.49,2,8),(.27,.38,3,14),(.22,.35,3,14),(.18,.27,4,16))}
+PAGES={"latin":(.333,.44),"greek":(.31,.45),"hebrew":(.3,.48),"cyrillic":(.333,.44),"chinese":(.31,.47),"japanese":(.31,.47),"arabic":(.3,.54)}
 SHAPE,MIDDLE=1.7,.33
-NOTE={"latin":.8,"greek":.8,"hebrew":2/3,"cyrillic":.8,"chinese":.7,"arabic":.8}
+NOTE={"latin":.8,"greek":.8,"hebrew":2/3,"cyrillic":.8,"chinese":.7,"japanese":.7,"arabic":.8}
 RTL={"hebrew","arabic"}
 FOOT,RULE=(.265,.29,3,14),(1200,25,270)
 GAP,ROOM,HUG=.2,.14,105
 DASHES="-–—"
 MARKS=(",",".”",").”","—")
-LOOSE={"latin":45,"greek":25,"hebrew":12,"cyrillic":65,"chinese":12,"arabic":25}
-NEVER_FIRST=set("，。．；：！？、」』）〕")
+LOOSE={"latin":45,"greek":25,"hebrew":12,"cyrillic":65,"chinese":12,"japanese":12,"arabic":25}
+NEVER_FIRST=set("，。．；：！？、」』）〕…ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ")
 MOVES={21,22,4}
 
 def travel(op,a):
@@ -91,7 +91,7 @@ class Faces(dict):
 def pieces(k,verse):
     for p,part in enumerate(verse.split("\n")):
         for q,token in enumerate(part.split()):
-            for j,piece in enumerate(token if k=="chinese" else re.findall("[^\u05be]+\u05be?|\u05be",token)): yield p>0 and q==j==0,j>0,piece
+            for j,piece in enumerate(token if k in ("chinese","japanese") else re.findall("[^\u05be]+\u05be?|\u05be",token)): yield p>0 and q==j==0,j>0,piece
 
 class Source:
     def __init__(self,reader): self.reader=reader;self.faces=Faces();self.glyphs={};self.words={};self.tall={}
@@ -160,7 +160,7 @@ def check(edition,tag,cut):
                 gap=(end-near if rtl else near-end)-space*(not joined);assert abs(gap)<=loose,("word spacing",gap,part)
             else:
                 line+=end is not None;assert abs(dy-top+line*lead)<=2 and abs(near-right)<=loose,("line start",part,near,right,dy)
-                assert k!="chinese" or part not in NEVER_FIRST,"line opens with closing punctuation"
+                assert k not in ("chinese","japanese") or part not in NEVER_FIRST,"line opens with closing punctuation"
             a,b=source.height(k,part,size);low.append(dy+a);high.append(dy+b)
             end=far;assert -loose<=min(near,far) and max(near,far)<=adv+loose,"wider than its room"
         want,wide=source.address(voice,*address,note);dx,dy=place(marks[at:],want,slack);near,far=(dx+wide,dx) if rtl else (dx,dx+wide)
@@ -217,7 +217,9 @@ def words():
     for name in LANGUAGES:
         verses=[v for b in translation(name) for ch in b for v in ch];assert len(verses)==31102
         for v,_,_ in verses: assert not re.search(r"[<>{}*_#|\\]|  |\d+:\d+|^\s|\s$",v) and (name=="french" or "[" not in v and "]" not in v) and v.count("[")==v.count("]"),(name,v)
-        if name!="chinese":
+        if name=="japanese":
+            for v,_,_ in verses: assert not re.search(r"[!-~｀-･−○／]|[ぁ-ん][ヘベペ](?![ァ-ヶー])",v),(name,v)
+        elif name!="chinese":
             for v,_,_ in verses: assert not re.search(r"\d[^\W\d]|[^\W\d]\d|[a-zà-ÿа-яё][A-ZÀ-ÞА-ЯЁ]|[,;:!?.؟][^\W\d]|([^\W\d])\1\1",v),(name,v)
     return "source text holds no headings or editing marks"
 

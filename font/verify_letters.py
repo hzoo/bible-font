@@ -10,7 +10,7 @@ from draw import FACES
 class Private: nominalWidthX=defaultWidthX=0;Subrs=[];vstore=None
 n=0;worst=0
 for k,make in FACES.items():
-    f=make();used={g for u,g in f.cmap.items() if (k=="latin" and u<0x2045) or (k=="greek" and (0x370<=u<0x400 or 0x1f00<=u<0x2000)) or (k=="hebrew" and 0x590<=u<0x600) or (k=="cyrillic" and 0x400<=u<0x460) or (k=="arabic" and 0x600<=u<0x700) or k=="chinese"}
+    f=make();used={g for u,g in f.cmap.items() if (k=="latin" and u<0x2045) or (k=="greek" and (0x370<=u<0x400 or 0x1f00<=u<0x2000)) or (k=="hebrew" and 0x590<=u<0x600) or (k=="cyrillic" and 0x400<=u<0x460) or (k=="arabic" and 0x600<=u<0x700) or k in ("chinese","japanese")}
     for g in sorted(used):
         code,x,y=cff2.outline(f.glyphs,g,f.scale);c=T2CharString(bytecode=code,private=Private,globalSubrs=[]);c.isCFF2=True
         a,b=AreaPen(f.glyphs),AreaPen(None);f.glyphs[g].draw(a);p,q=BoundsPen(f.glyphs),BoundsPen(None);f.glyphs[g].draw(p)

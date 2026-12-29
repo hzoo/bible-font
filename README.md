@@ -64,6 +64,7 @@ A file has room for only two drawings of every verse, so each translation is its
 | `BibleFontGerman` | Luther 1912 |
 | `BibleFontRussian` | Synodal |
 | `BibleFontChinese` | Chinese Union Version 1919, simplified |
+| `BibleFontJapanese` | Bungo-yaku (文語訳), Old Testament 1887, New Testament 1917 |
 | `BibleFontArabic` | Van Dyck |
 
 All but `BibleFont` also come as `.woff2` (about 3 to 4 MB): [example](https://biblefont.henry.ink/dist/BibleFontSpanish.woff2).
@@ -77,7 +78,7 @@ Needs [uv](https://docs.astral.sh/uv/). `font/check.sh` runs after a build of `B
     uv run font/build.py spanish arabic
     sh font/check.sh              # or: sh font/check.sh all
 
-The first build downloads about 95 MB of sources into `dist/`, and `all` or `check.sh` about 70 MB more. Every source file is pinned by hash, and a fresh clone on the same Mac built byte-identical fonts. `sh site/deploy.sh` publishes the site and uses the `cf` command; put your own account and domain in `site/cloudflare.config.ts` first.
+The first build downloads about 95 MB of sources into `dist/`, and `all` or `check.sh` about 110 MB more. Every source file is pinned by hash, and a fresh clone on the same Mac built byte-identical fonts. `sh site/deploy.sh` publishes the site and uses the `cf` command; put your own account and domain in `site/cloudflare.config.ts` first.
 
 `check.sh` compares what each reference opens with the source text. In `site/`, `try.html` and `scroll.html` need the default build, and `index.html` is blank until you build `all`. `video/video.html` is the launch video, recorded by `node video/video.mjs`, with `short` or `start` for other cuts, and `tall` for a phone-shaped one (Node 22 or later, ffmpeg, and Chrome, Chromium or Helium).
 
@@ -113,9 +114,10 @@ The first build downloads about 95 MB of sources into `dist/`, and `all` or `che
 - English: Berean Standard Bible, headings left out. Hebrew, Aramaic and Greek: the [Berean](https://berean.bible) translation tables, under BSB verse numbers. The Greek has no punctuation.
 - Spanish, French, German, Russian and Arabic: [bible.helloao.org](https://bible.helloao.org). If a file changes or disappears, the build uses the copies in the [`sources-1` release](https://github.com/hzoo/bible-font/releases/tag/sources-1).
 - Chinese: the 1919 text, punctuated as printed, from the [church app](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/blob/2b8bd990ebbfe76b7e463bcad1421671d9754c05/docs/rights-records/cuv-1919-2026-10-27/README.md) that checked it against three other copies. The translators' notes are left out. Many Union Version files online are the 1988 edition, whose publisher claims copyright.
+- Japanese: the classical Bungo-yaku from [bible.helloao.org](https://bible.helloao.org), without its furigana. Two verses it cuts short and about 150 plainly misread characters are corrected, many against [Wikisource](https://ja.wikisource.org/wiki/明治元訳旧約聖書); neither copy has been checked against a printed Bible. The New Testament marks 15 verses 〔なし〕, meaning it has no such verse.
 
-A few plain typing errors in those files, such as missing spaces, are corrected in `font/languages.py`.
+Plain typing errors in those files, such as missing spaces, are corrected in `font/languages.py`.
 
 ## Licence
 
-The code is MIT: see `LICENSE`. The font files are under the [SIL Open Font License 1.1](https://openfontlicense.org): use, share and change them, but do not sell them by themselves. Their letters come from Gelasio, Gentium Plus, Noto Serif Hebrew, PT Serif, Noto Serif SC and Amiri, whose notices are in `font/licenses/` and inside each font. The Bible texts are public domain. If you change the Berean wording, its publisher asks that you not call it Berean.
+The code is MIT: see `LICENSE`. The font files are under the [SIL Open Font License 1.1](https://openfontlicense.org): use, share and change them, but do not sell them by themselves. Their letters come from Gelasio, Gentium Plus, Noto Serif Hebrew, PT Serif, Noto Serif SC, Noto Serif CJK JP and Amiri, whose notices are in `font/licenses/` and inside each font. The Bible texts are public domain. If you change the Berean wording, its publisher asks that you not call it Berean.

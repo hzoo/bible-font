@@ -153,8 +153,8 @@ def vary(font):
     v=ot.FeatureVariations();v.Version=0x10000;v.FeatureVariationRecord=[record([a,condition(1,.5)],tongue) for a in (size,condition(2,.5))]+[record([a],plain) for a in (size,condition(2,.5))];v.FeatureVariationCount=4
     gsub.FeatureVariations=v;gsub.Version=0x10001
 
-LETTERS={"latin":"Gelasio","greek":"GentiumPlus","hebrew":"NotoSerifHebrew","cyrillic":"PTSerif","chinese":"NotoSerifSC","arabic":"Amiri"}
-TEXTS={"spanish":"Reina-Valera 1909","french":"Louis Segond 1910","german":"Luther 1912","russian":"Synodal Bible","chinese":"Chinese Union Version 1919","arabic":"Van Dyck Bible"}
+LETTERS={"latin":"Gelasio","greek":"GentiumPlus","hebrew":"NotoSerifHebrew","cyrillic":"PTSerif","chinese":"NotoSerifSC","japanese":"NotoSerifJP","arabic":"Amiri"}
+TEXTS={"spanish":"Reina-Valera 1909","french":"Louis Segond 1910","german":"Luther 1912","russian":"Synodal Bible","chinese":"Chinese Union Version 1919","japanese":"Bungo-yaku 1887 and 1917","arabic":"Van Dyck Bible"}
 def licence(edition):
     faces=dict.fromkeys(["latin",*(LANGUAGES[t].face if t in LANGUAGES else "latin" if t=="english" else t for side in EDITIONS[edition] for t,_ in side)])
     files=[(ROOT/"licenses"/f"{LETTERS[f]}-OFL.txt").read_text() for f in faces];start="This Font Software is licensed"

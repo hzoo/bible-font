@@ -16,6 +16,8 @@ PINS={
     "hebrew.ttf":(GOOGLE+"notoserifhebrew/NotoSerifHebrew%5Bwdth,wght%5D.ttf","93caef921360788dc3b0e32136bb26f16bc57717ec482d48fc7fd43820617165"),
     "english.json":(ARCHIVE+"20261027220202id_/https://bible.helloao.org/api/BSB/complete.json","d02b81e78441f5ae5dadec0688ad8596cde6793c28f52ab711d901a855698b6a"),
     "original.tsv":("https://bereanbible.com/bsb_tables.tsv","aa2a9a0f004d015738cd1839c7c56c3be2549e0d4f4537090c2017268c223c60"),
+    "japanese.ttf":("https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/Japanese/NotoSerifCJKjp-Regular.otf","d9854c7a8ef170b5a7932558856fd64eb8de0b007cd823fed6f9f514ad2803d3"),
+    "japanese.json":(HELLOAO+"jpn_bun/complete.json","b6b8df9298d12d813743d7472bf78723daec54850277e27db88f8e39f4d00aea"),
     "spanish.json":(HELLOAO+"spa_r09/complete.json","6955ad66ea7da9753a49505e3bd622698a36a1a87db97fdaf378c6109517027c"),
     "french.json":(HELLOAO+"fra_lsg/complete.json","639e9f9944840593f739cb3a266e2bbe786634f79960f0d9101640d18412555a"),
     "german.json":(HELLOAO+"deu_l12/complete.json","b9ed0eee9d6c7863413fb8dc2b69e9c08d9a677322381cfcaa16db3fe9ab8839"),
@@ -27,7 +29,7 @@ PINS={
     "arabic.ttf":(GOOGLE+"amiri/Amiri-Regular.ttf","ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7"),
 }
 COPIES="https://github.com/hzoo/bible-font/releases/download/sources-1/"
-MIRRORS={"original.tsv":ARCHIVE+"20261128124107id_/https://bereanbible.com/bsb_tables.tsv",**{f"{l}.json":f"{COPIES}{l}.json" for l in ("english","spanish","french","german","russian","chinese","arabic")}}
+MIRRORS={"original.tsv":ARCHIVE+"20261128124107id_/https://bereanbible.com/bsb_tables.tsv",**{f"{l}.json":f"{COPIES}{l}.json" for l in ("english","spanish","french","german","russian","chinese","japanese","arabic")}}
 SPEAKERS={"The Bride","The Bridegroom","The Friends"}
 SONG,ZECHARIAH=21,37
 STRIPPED=77

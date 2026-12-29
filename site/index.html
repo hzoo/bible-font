@@ -100,7 +100,7 @@ nav{margin-bottom:calc(10px + env(safe-area-inset-bottom))}
 <script>
 const $=s=>document.getElementById(s),stage=document.querySelector("main"),verse=$("verse"),at=$("at"),fonts=$("fonts"),pick=$("pick"),lanes=[$("book"),$("chapter"),$("number")]
 const hint=$("hint"),tell=$("tell"),still=matchMedia("(prefers-reduced-motion)")
-const FONTS=[["English","English","en","BSB","Berean Standard Bible"],["Spanish","Español","es","RV 1909","Reina-Valera 1909"],["French","Français","fr","Segond 1910","Louis Segond 1910"],["German","Deutsch","de","Luther 1912","Luther 1912"],["Russian","Русский","ru","Synodal","Synodal"],["Chinese","中文","zh","CUV 1919","Chinese Union Version 1919"],["Arabic","العربية","ar","Van Dyck","Van Dyck"],["Original","עברית Ἑλληνική","he","Hebrew, Greek","Hebrew, Aramaic and Greek"]]
+const FONTS=[["English","English","en","BSB","Berean Standard Bible"],["Spanish","Español","es","RV 1909","Reina-Valera 1909"],["French","Français","fr","Segond 1910","Louis Segond 1910"],["German","Deutsch","de","Luther 1912","Luther 1912"],["Russian","Русский","ru","Synodal","Synodal"],["Chinese","中文","zh","CUV 1919","Chinese Union Version 1919"],["Japanese","日本語","ja","Bungo-yaku","Bungo-yaku 1887 and 1917"],["Arabic","العربية","ar","Van Dyck","Van Dyck"],["Original","עברית Ἑλληνική","he","Hebrew, Greek","Hebrew, Aramaic and Greek"]]
 const loads=new Map(),load=name=>{if(!loads.has(name)){const face=new FontFace("Bible "+name,`url(dist/BibleFont${name}.woff2)`);document.fonts.add(face);loads.set(name,face.load().catch(e=>{loads.delete(name);document.fonts.delete(face);throw e}))}return loads.get(name)}
 const plain=s=>s.toLowerCase().replace(/[\s.]/g,""),wrap=(n,m)=>(n%m+m)%m
 const LOOSE=new Set(["is","am","so","he"])

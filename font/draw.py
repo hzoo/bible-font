@@ -14,11 +14,11 @@ from languages import LANGUAGES,translation
 from sources import collect,OUT,ROOT,source,text
 UNITS,TOP,BOTTOM=1000,.98,-.32
 SETTINGS={"latin":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"greek":((.39,.46,2,7),(.31,.39,3,14),(.25,.29,4,14)),"hebrew":((.4,.56,2,14),(.3,.41,3,14)),
-    "cyrillic":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"chinese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"arabic":((.36,.56,2,8),(.3,.49,2,8),(.27,.38,3,14),(.22,.35,3,14),(.18,.27,4,16))}
+    "cyrillic":((.42,.46,2,7),(.333,.38,3,14),(.265,.29,4,18)),"chinese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"japanese":((.38,.46,2,7),(.31,.39,3,14),(.25,.3,4,14)),"arabic":((.36,.56,2,8),(.3,.49,2,8),(.27,.38,3,14),(.22,.35,3,14),(.18,.27,4,16))}
 LIT="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz -–—,;'’"
-PAGE,SHAPE={"latin":(.333,.44),"greek":(.31,.45),"hebrew":(.3,.48),"cyrillic":(.333,.44),"chinese":(.31,.47),"arabic":(.3,.54)},1.7
+PAGE,SHAPE={"latin":(.333,.44),"greek":(.31,.45),"hebrew":(.3,.48),"cyrillic":(.333,.44),"chinese":(.31,.47),"japanese":(.31,.47),"arabic":(.3,.54)},1.7
 FOOTNOTE,RULE=(.265,.29,3,14),(1.2,.025,.27)
-CAPTION={"latin":.8,"greek":.8,"hebrew":2/3,"cyrillic":.8,"chinese":.7,"arabic":.8}
+CAPTION={"latin":.8,"greek":.8,"hebrew":2/3,"cyrillic":.8,"chinese":.7,"japanese":.7,"arabic":.8}
 MIDDLE,NARROW,GAP,ROOM=.33,4,.2,.14
 FULL=UNITS/1000
 DEPTH_WORD,DEPTH_PHRASE=6,9
@@ -48,16 +48,17 @@ class Face:
             self.spans[text]=low/1000,high/1000
         return self.spans[text]
 
+def written(name): return "".join(sorted({c for bk in translation(name) for ch in bk for v in ch for c in v[0]}))+"".join(LANGUAGES[name].names)+"0123456789:– "
 FACES={"latin":lambda:Face(source("latin.ttf"),wght=400),"greek":lambda:Face(source("greek.ttf")),"hebrew":lambda:Face(source("hebrew.ttf"),wght=400,wdth=100),
-    "cyrillic":lambda:Face(source("cyrillic.ttf")),"chinese":lambda:Face(source("chinese.ttf"),"".join(sorted({c for bk in translation("chinese") for ch in bk for v in ch for c in v[0]}))+"".join(LANGUAGES["chinese"].names)+"0123456789:– ",wght=400),
+    "cyrillic":lambda:Face(source("cyrillic.ttf")),"chinese":lambda:Face(source("chinese.ttf"),written("chinese"),wght=400),"japanese":lambda:Face(source("japanese.ttf"),written("japanese")),
     "arabic":lambda:Face(source("arabic.ttf")),"digits":lambda:Face(source("arabic.ttf"))}
 ARABIC=str.maketrans("0123456789","٠١٢٣٤٥٦٧٨٩")
 HEBREW=re.compile("[\u0590-\u05ff]")
-IDEOGRAPHS=re.compile("[「『（〔]*[^「『（〔][^\\w「『（〔]*|.")
+IDEOGRAPHS=re.compile("[「『（〔]*[^「『（〔](?:[^\\w「『（〔]|[ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ])*|.")
 def rise(size,lead,n): return MIDDLE-.35*size+(n-1)/2*lead if n>1 else 0
 def chunks(k,token):
     if k in RTL: return [[c] for c in re.findall("[^\u05be]+\u05be?|\u05be",token)]
-    return [list(c) for c in IDEOGRAPHS.findall(token)] if k=="chinese" else [re.findall(r"[\w’᾽'-]+|[^\w\s]",token)]
+    return [list(c) for c in IDEOGRAPHS.findall(token)] if k in ("chinese","japanese") else [re.findall(r"[\w’᾽'-]+|[^\w\s]",token)]
 
 class Script:
     def __init__(self,tag):
